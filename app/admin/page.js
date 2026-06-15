@@ -519,6 +519,11 @@ export default function AdminDashboard() {
               });
               setIsCategoryModalOpen(true);
             }}
+            onReorder={async () => {
+              // After admin saves new order, refresh both categories and
+              // products so the new arrangement is reflected immediately.
+              await Promise.all([fetchCategories(), fetchProducts()]);
+            }}
           />
         );
       case "users":

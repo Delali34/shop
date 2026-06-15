@@ -12,9 +12,10 @@ export async function GET() {
           },
         },
       },
-      orderBy: {
-        createdAt: "asc", // Changed from name to createdAt
-      },
+      orderBy: [
+        { sortOrder: "asc" },
+        { createdAt: "asc" }, // tie-breaker so pre-reorder rows stay stable
+      ],
     });
 
     const categoriesWithCount = categories.map((category) => ({
@@ -60,12 +61,19 @@ export async function POST(request) {
       );
     }
 
+    // Append new categories to the end of the existing order.
+    const maxOrder = await prisma.category.aggregate({
+      _max: { sortOrder: true },
+    });
+    const nextSortOrder = (maxOrder._max.sortOrder ?? -10) + 10;
+
     const category = await prisma.category.create({
       data: {
         name,
         description,
         slug,
         imageUrl: image_url,
+        sortOrder: nextSortOrder,
         createdAt: new Date(), // Explicitly set creation time
       },
     });

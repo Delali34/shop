@@ -31,14 +31,17 @@ export async function GET(request) {
 
     const where = categoryId ? { categoryId: parseInt(categoryId) } : {};
 
+    // Products follow the category arrangement. Inside a category, newest
+    // first.  Uncategorized products fall to the end.
     const products = await prisma.product.findMany({
       where,
       include: {
         category: true,
       },
-      orderBy: {
-        createdAt: "desc",
-      },
+      orderBy: [
+        { category: { sortOrder: "asc" } },
+        { createdAt: "desc" },
+      ],
     });
 
     return NextResponse.json({

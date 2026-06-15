@@ -81,6 +81,7 @@ model Category {
   slug        String    @unique
   parentId    Int?      @map("parent_id")
   imageUrl    String?   @map("image_url")
+  sortOrder   Int       @default(0) @map("sort_order")
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @updatedAt @map("updated_at")
   parent      Category? @relation("CategoryToCategory", fields: [parentId], references: [id])
