@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SoldOutBanner from "@/components/SoldOutBanner";
 
 // Hide the public-site Navbar/Footer on admin routes.
 export default function LayoutChrome({ children }) {
@@ -10,6 +11,7 @@ export default function LayoutChrome({ children }) {
 
   return (
     <>
+      {!hideChrome && <SoldOutBanner />}
       {!hideChrome && <Navbar />}
       {children}
       {!hideChrome && <Footer />}

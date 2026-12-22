@@ -12,7 +12,8 @@ import {
 } from "react-icons/fa";
 import toast from "react-hot-toast";
 import useCartStore from "@/store/cartStore";
-import { getRestockInfo, formatRestockLabel } from "@/utils/restock";
+import { getRestockInfo, formatRestockLabel, isSoldOut } from "@/utils/restock";
+import { STORE_SOLD_OUT, STORE_REOPEN_DATE } from "@/lib/storeStatus";
 
 const SuccessNotification = ({ message }) => (
   <div className="flex items-center gap-2 bg-white shadow-lg rounded-lg p-4">
@@ -62,11 +63,11 @@ const RelatedProductCard = ({ product, onProductClick }) => (
             GH₵{parseFloat(product.price).toFixed(2)}
           </span>
         </div>
-        {(product.stockQuantity ?? 0) === 0 && (() => {
+        {isSoldOut(product) && (() => {
           const info = getRestockInfo(product);
           return (
             <p className="text-xs text-red-500 mt-2">
-              Out of Stock
+              Sold Out
               {info && (
                 <span className="block text-amber-600">
                   {formatRestockLabel(info)}
@@ -147,8 +148,8 @@ export default function ProductPage({ params }) {
 
   const handleAddToCart = async () => {
     if (!product || addingToCart) return;
-    if ((product.stockQuantity ?? 0) <= 0) {
-      toast.error("This product is currently out of stock");
+    if (isSoldOut(product)) {
+      toast.error("This product is sold out");
       return;
     }
     setAddingToCart(true);
@@ -299,7 +300,7 @@ export default function ProductPage({ params }) {
               <p className="text-gray-600">{product.description}</p>
             </motion.div>
 
-            {(product.stockQuantity ?? 0) === 0 && (() => {
+            {isSoldOut(product) && (() => {
               const info = getRestockInfo(product);
               return (
                 <motion.div
@@ -308,13 +309,19 @@ export default function ProductPage({ params }) {
                   className="rounded-md border border-amber-300 bg-amber-50 p-4"
                 >
                   <p className="text-sm font-medium text-amber-800">
-                    Out of stock
+                    Sold out
                   </p>
-                  {info && (
+                  {STORE_SOLD_OUT ? (
                     <p className="text-sm text-amber-700 mt-1">
-                      {formatRestockLabel(info)} (around{" "}
-                      {info.date.toLocaleDateString()}).
+                      We&apos;ll be back on {STORE_REOPEN_DATE}.
                     </p>
+                  ) : (
+                    info && (
+                      <p className="text-sm text-amber-700 mt-1">
+                        {formatRestockLabel(info)} (around{" "}
+                        {info.date.toLocaleDateString()}).
+                      </p>
+                    )
                   )}
                 </motion.div>
               );
@@ -330,7 +337,7 @@ export default function ProductPage({ params }) {
               <div className="flex items-center border rounded-md">
                 <button
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  disabled={quantity <= 1 || (product.stockQuantity ?? 0) === 0}
+                  disabled={quantity <= 1 || isSoldOut(product)}
                   className="px-3 py-2 text-gray-600 hover:bg-gray-100 transition-colors disabled:opacity-50"
                 >
                   -
@@ -340,7 +347,7 @@ export default function ProductPage({ params }) {
                 </span>
                 <button
                   onClick={() => setQuantity(quantity + 1)}
-                  disabled={(product.stockQuantity ?? 0) === 0}
+                  disabled={isSoldOut(product)}
                   className="px-3 py-2 text-gray-600 hover:bg-gray-100 transition-colors disabled:opacity-50"
                 >
                   +
@@ -353,12 +360,12 @@ export default function ProductPage({ params }) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
               onClick={handleAddToCart}
-              disabled={addingToCart || (product.stockQuantity ?? 0) === 0}
+              disabled={addingToCart || isSoldOut(product)}
               className="w-full md:w-auto px-8 py-3 bg-gray-900 text-white hover:bg-gray-800 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <FaShoppingCart />
-              {(product.stockQuantity ?? 0) === 0
-                ? "Out of Stock"
+              {isSoldOut(product)
+                ? "Sold Out"
                 : addingToCart
                 ? "Adding..."
                 : "Add to Cart"}

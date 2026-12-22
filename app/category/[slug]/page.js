@@ -13,7 +13,7 @@ import {
 } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { getRestockInfo, formatRestockLabel } from "@/utils/restock";
+import { getRestockInfo, formatRestockLabel, isSoldOut } from "@/utils/restock";
 
 // Updated Constants
 const filterOptions = [
@@ -85,11 +85,11 @@ const ProductCard = ({ product }) => (
           )}
           <span className="text-red-500">GH₵{product.price}</span>
         </div>
-        {(product.stockQuantity ?? 0) === 0 && (() => {
+        {isSoldOut(product) && (() => {
           const info = getRestockInfo(product);
           return (
             <p className="text-xs text-red-500 mt-2">
-              Out of Stock
+              Sold Out
               {info && (
                 <span className="block text-amber-600">
                   {formatRestockLabel(info)}

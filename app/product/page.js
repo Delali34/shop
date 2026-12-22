@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaRegSadTear, FaFilter, FaTimes } from "react-icons/fa";
-import { getRestockInfo, formatRestockLabel } from "@/utils/restock";
+import { getRestockInfo, formatRestockLabel, isSoldOut } from "@/utils/restock";
 
 // Enhanced filter options
 const filterOptions = [
@@ -68,16 +68,18 @@ const ProductCard = ({ product }) => (
             GH₵{Number(product.price).toFixed(2)}
           </span>
         </div>
-        {product.stockQuantity <= 5 && product.stockQuantity > 0 && (
-          <p className="text-xs text-orange-500 mt-2">
-            Only {product.stockQuantity} left in stock!
-          </p>
-        )}
-        {product.stockQuantity === 0 && (() => {
+        {!isSoldOut(product) &&
+          product.stockQuantity <= 5 &&
+          product.stockQuantity > 0 && (
+            <p className="text-xs text-orange-500 mt-2">
+              Only {product.stockQuantity} left in stock!
+            </p>
+          )}
+        {isSoldOut(product) && (() => {
           const info = getRestockInfo(product);
           return (
             <p className="text-xs text-red-500 mt-2">
-              Out of Stock
+              Sold Out
               {info && (
                 <span className="block text-amber-600">
                   {formatRestockLabel(info)}

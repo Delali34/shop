@@ -4,6 +4,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import useCartStore from "@/store/cartStore";
 import { PaystackButton } from "react-paystack";
+import Link from "next/link";
+import { STORE_SOLD_OUT, STORE_REOPEN_DATE } from "@/lib/storeStatus";
 
 const calculatePaystackFee = (amount) => {
   const percentageFee = amount * 0.0195;
@@ -99,6 +101,25 @@ export default function CheckoutPage() {
 
   if (!isClient || !session || items.length === 0) {
     return null;
+  }
+
+  // Store-wide sold-out mode: no checkout while the shop is closed.
+  if (STORE_SOLD_OUT) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-20 text-center">
+        <h1 className="text-2xl font-bold mb-3">We are officially sold out</h1>
+        <p className="text-gray-600 mb-8">
+          Checkout is closed. We&apos;ll be back on {STORE_REOPEN_DATE}. Thank
+          you for your support.
+        </p>
+        <Link
+          href="/"
+          className="inline-block bg-gray-900 text-white px-6 py-3 rounded-md hover:bg-gray-800 transition-colors"
+        >
+          Back to Home
+        </Link>
+      </div>
+    );
   }
 
   const handleInputChange = (e) => {
